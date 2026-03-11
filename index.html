@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Achim Imboden — M365, AI & Systems Architecture</title>
+<meta name="description" content="Technical depth meets practical implementation. Thoughts on Microsoft 365, AI adoption, and building tools that actually solve problems."/>
+<meta property="og:title" content="Achim Imboden — Tech Blog"/>
+<meta property="og:description" content="M365 Architect & AI Adoption Specialist. Building practical tools for Microsoft ecosystem."/>
+<meta property="og:type" content="website"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 10 L90 30 L90 70 L50 90 L10 70 L10 30 Z' fill='%236e4f84' stroke='%234d807f' stroke-width='2'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --purple:#6e4f84;
+  --purple-mid:#8b6aa0;
+  --lavender:#cab1df;
+  --lav-dim:#9d84b8;
+  --teal:#4d807f;
+  --teal-hi:#6aa8a7;
+  --near-white:#f7f1fb;
+  --mint:#f5fffa;
+  --charcoal:#444444;
+  --pink:#e4c9e5;
+  --cream:#fffdf5;
+  --gold:#c8b664;
+
+  --bg:#080610;
+  --border:rgba(110,79,132,.2);
+  --bd:rgba(110,79,132,.1);
+  --txt:#c4b4d8;
+  --txt-d:#9a88b8;
+  --txt-f:#584870;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--txt);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+@keyframes blink{
+  0%,49%{opacity:1}50%,100%{opacity:0}
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}
+}
+@keyframes shimmer{
+  0%{background-position:-300% center}100%{background-position:300% center}
+}
+
+/* ═══════════════════════════════════════════════════
+   TOP NAVIGATION - PROMINENT & CLEAN
+   ═══════════════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(8,6,16,.95);
+  border-bottom:1px solid rgba(110,79,132,.25);
+  backdrop-filter:blur(20px);
+}
+
+.nav-inner{
+  max-width:100%;padding:0 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:70px;
+}
+
+.nav-brand{
+  font-size:15px;font-weight:700;
+  color:var(--lavender);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:1.2px;
+  text-decoration:none;
+  transition:color .2s;
+}
+
+.nav-brand:hover{
+  color:var(--near-white);
+}
+
+.nav-links{
+  display:flex;gap:8px;
+}
+
+.nav-link{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--txt-d);
+  text-decoration:none;
+  padding:10px 20px;
+  border-radius:6px;
+  transition:all .2s;
+  border:1px solid transparent;
+}
+
+.nav-link:hover{
+  color:var(--lavender);
+  border-color:rgba(110,79,132,.3);
+  background:rgba(110,79,132,.1);
+}
+
+.nav-link.gh{
+  border:1px solid rgba(110,79,132,.2);
+}
+
+/* ═══════════════════════════════════════════════════
+   SPLIT SCREEN HERO
+   ═══════════════════════════════════════════════════ */
+.hero{
+  display:flex;
+  min-height:100vh;
+  padding-top:70px;
+  position:relative;
+}
+
+/* LEFT: Business/Corporate */
+.hero-left{
+  flex:1;
+  background:
+    radial-gradient(ellipse 900px 700px at 30% 50%, #1a0f28, transparent),
+    linear-gradient(135deg, #0a0612, #140a1f);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 80px;
+  position:relative;
+  border-right:1px solid rgba(110,79,132,.35);
+}
+
+.hero-left::before{
+  content:'';position:absolute;
+  top:25%;right:-250px;
+  width:500px;height:500px;
+  background:radial-gradient(circle, rgba(110,79,132,.18), transparent 70%);
+  border-radius:50%;
+  filter:blur(80px);
+  pointer-events:none;
+}
+
+.left-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--txt-f);
+  margin-bottom:28px;
+}
+
+.left-name{
+  font-size:clamp(4em,10vw,9em);
+  font-weight:900;
+  line-height:.9;
+  letter-spacing:-.04em;
+  color:var(--near-white);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  margin-bottom:36px;
+  text-shadow:0 0 50px rgba(110,79,132,.5);
+  display:inline-block;
+}
+
+.left-role{
+  font-size:1.5em;
+  color:var(--lavender);
+  font-weight:600;
+  margin-bottom:14px;
+  line-height:1.3;
+}
+
+.left-org{
+  font-size:1.15em;
+  color:var(--txt);
+  font-weight:500;
+}
+
+/* RIGHT: Developer/Technical */
+.hero-right{
+  flex:1;
+  background:
+    radial-gradient(ellipse 900px 700px at 70% 50%, #0f1a1a, transparent),
+    linear-gradient(225deg, #080f0f, #0a1414);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 80px;
+  position:relative;
+}
+
+/* Grid pattern */
+.hero-right::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(77,128,127,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77,128,127,.06) 1px, transparent 1px);
+  background-size:24px 24px;
+  opacity:.5;
+}
+
+.hero-right::after{
+  content:'';position:absolute;
+  top:25%;left:-250px;
+  width:500px;height:500px;
+  background:radial-gradient(circle, rgba(77,128,127,.18), transparent 70%);
+  border-radius:50%;
+  filter:blur(80px);
+  pointer-events:none;
+}
+
+.right-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:rgba(77,128,127,.7);
+  margin-bottom:28px;
+  position:relative;z-index:1;
+}
+
+.right-eyebrow::before{
+  content:'>';
+  margin-right:10px;
+  color:var(--teal);
+}
+
+.right-name{
+  font-size:clamp(4em,10vw,9em);
+  font-weight:900;
+  line-height:.9;
+  letter-spacing:-.04em;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:#6aa8a7;
+  margin-bottom:36px;
+  position:relative;z-index:1;
+  text-shadow:0 0 50px rgba(77,128,127,.5);
+  display:inline-block;
+}
+
+.right-code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.05em;
+  color:rgba(77,128,127,.85);
+  line-height:1.9;
+  position:relative;z-index:1;
+}
+
+.right-code .comment{
+  color:rgba(77,128,127,.5);
+  font-style:italic;
+}
+
+.right-code .keyword{
+  color:var(--teal-hi);
+  font-weight:600;
+}
+
+.right-code .string{
+  color:var(--lavender);
+}
+
+.cursor{
+  display:inline-block;
+  width:2px;
+  height:1em;
+  background:var(--teal);
+  margin-left:4px;
+  animation:blink 1.2s infinite;
+  vertical-align:middle;
+}
+
+/* Mountain silhouettes at bottom of hero */
+.mountains{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:30vh;
+  pointer-events:none;
+  z-index:10;
+}
+
+.mountain-layer{
+  position:absolute;
+  bottom:0;width:100%;height:100%;
+}
+
+.mountain-layer:nth-child(1){
+  background:linear-gradient(180deg, transparent 0%, rgba(77,128,127,.12) 40%, rgba(77,128,127,.18) 100%);
+  clip-path:polygon(
+    0% 100%, 0% 58%, 12% 50%, 22% 54%, 32% 44%, 42% 48%, 52% 38%, 
+    62% 46%, 72% 40%, 82% 48%, 92% 44%, 100% 48%, 100% 100%
+  );
+}
+
+.mountain-layer:nth-child(2){
+  background:linear-gradient(180deg, transparent 0%, rgba(110,79,132,.08) 50%, rgba(110,79,132,.14) 100%);
+  clip-path:polygon(
+    0% 100%, 0% 72%, 18% 64%, 32% 60%, 48% 56%, 62% 62%, 78% 66%, 92% 68%, 100% 70%, 100% 100%
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   UNIFIED CONTENT SECTIONS (No more split)
+   ═══════════════════════════════════════════════════ */
+.content-wrapper{
+  background:
+    radial-gradient(ellipse 1400px 900px at 50% 20%, #0f0820, transparent),
+    radial-gradient(ellipse 1000px 700px at 80% 80%, #0c0a1c, transparent),
+    var(--bg);
+  position:relative;
+  z-index:20;
+}
+
+/* Subtle grid for content sections */
+.content-wrapper::before{
+  content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle,#2a1840 1px,transparent 1px);
+  background-size:32px 32px;
+  opacity:.12;
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrapper{
+  position:relative;
+  z-index:1;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 48px;
+}
+
+.section{
+  padding:100px 0;
+}
+
+.section-header{
+  text-align:center;
+  margin-bottom:70px;
+}
+
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--txt-f);
+  margin-bottom:18px;
+}
+
+.section-title{
+  font-size:clamp(2.4em,5vw,3.8em);
+  font-weight:800;
+  background:linear-gradient(140deg,var(--near-white),var(--lavender));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:20px;
+}
+
+.section-desc{
+  font-size:1.15em;
+  color:var(--txt-d);
+  max-width:650px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+/* ─── BLOG POSTS GRID ─── */
+.posts-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+  gap:32px;
+}
+
+.post-card{
+  background:rgba(110,79,132,.04);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  padding:36px;
+  position:relative;
+  transition:all .35s ease;
+  cursor:pointer;
+  text-decoration:none;
+  display:block;
+}
+
+.post-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(110,79,132,.1),transparent);
+  border-radius:14px;
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+
+.post-card:hover{
+  border-color:var(--border);
+  transform:translateY(-6px);
+}
+
+.post-card:hover::before{opacity:1}
+
+.post-card.purple:hover{border-color:var(--purple);box-shadow:0 10px 40px rgba(110,79,132,.25)}
+.post-card.teal:hover{border-color:var(--teal);box-shadow:0 10px 40px rgba(77,128,127,.25)}
+.post-card.mint:hover{border-color:#2dd4a0;box-shadow:0 10px 40px rgba(45,212,160,.25)}
+
+.post-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--txt-f);
+  margin-bottom:18px;
+  display:flex;gap:12px;align-items:center;
+}
+
+.post-tag{
+  padding:4px 10px;
+  border-radius:4px;
+  background:rgba(110,79,132,.15);
+  color:var(--lavender);
+}
+
+.post-tag.m365{background:rgba(110,79,132,.15);color:var(--lavender)}
+.post-tag.ai{background:rgba(77,128,127,.15);color:var(--teal-hi)}
+.post-tag.tools{background:rgba(45,212,160,.15);color:#2dd4a0}
+
+.post-title{
+  font-size:1.6em;
+  font-weight:700;
+  color:var(--near-white);
+  margin-bottom:14px;
+  line-height:1.3;
+}
+
+.post-excerpt{
+  font-size:1em;
+  color:var(--txt-d);
+  line-height:1.7;
+  margin-bottom:20px;
+}
+
+.post-stats{
+  display:flex;gap:16px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;
+  color:var(--txt-f);
+}
+
+/* ─── PORTFOLIO GRID ─── */
+.portfolio-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:28px;
+}
+
+.portfolio-card{
+  background:rgba(77,128,127,.04);
+  border:1px solid rgba(77,128,127,.2);
+  border-radius:14px;
+  padding:32px;
+  transition:all .35s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.portfolio-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(77,128,127,.12),transparent);
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+
+.portfolio-card:hover{
+  border-color:var(--teal);
+  transform:translateY(-6px);
+  box-shadow:0 10px 40px rgba(77,128,127,.25);
+}
+
+.portfolio-card:hover::before{opacity:1}
+
+.portfolio-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  margin-bottom:18px;
+}
+
+.portfolio-title{
+  font-size:1.4em;
+  font-weight:700;
+  color:var(--near-white);
+  line-height:1.3;
+}
+
+.portfolio-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-hi));
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+
+.portfolio-desc{
+  font-size:1em;
+  color:var(--txt-d);
+  margin-bottom:18px;
+  line-height:1.7;
+}
+
+/* Portfolio Categories */
+.portfolio-category{
+  margin-bottom:60px;
+}
+
+.portfolio-category:last-child{
+  margin-bottom:0;
+}
+
+.category-title{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  color:var(--lavender);
+  margin-bottom:24px;
+  padding-bottom:12px;
+  border-bottom:2px solid rgba(110,79,132,.2);
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+/* Featured Card */
+.portfolio-card.featured{
+  background:linear-gradient(135deg, rgba(110,79,132,.08), rgba(77,128,127,.04));
+  border:2px solid var(--purple);
+  box-shadow:0 4px 20px rgba(110,79,132,.15);
+}
+
+.portfolio-card.featured .portfolio-icon{
+  background:linear-gradient(135deg,var(--purple),var(--purple-mid));
+}
+
+.portfolio-impact{
+  background:rgba(77,128,127,.1);
+  border:1px solid rgba(77,128,127,.25);
+  border-radius:8px;
+  padding:14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--teal-hi);
+}
+
+.portfolio-impact strong{
+  color:var(--near-white);
+  font-size:14px;
+  display:block;
+  margin-bottom:6px;
+}
+
+/* ─── CORE QUESTION SECTION ─── */
+.core-question-section{
+  background:linear-gradient(135deg,rgba(110,79,132,.06),rgba(77,128,127,.04));
+}
+
+.core-question-container{
+  max-width:900px;margin:0 auto;text-align:center;
+}
+
+.question-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--txt-f);margin-bottom:16px;
+}
+
+.question-title{
+  font-size:clamp(2.2em,5vw,3.2em);font-weight:800;
+  color:var(--near-white);margin-bottom:32px;line-height:1.2;
+}
+
+.question-intro,.question-conclusion{
+  font-size:1.15em;color:var(--txt);line-height:1.8;margin-bottom:40px;
+}
+
+.framework-levels{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;margin-bottom:40px;
+}
+
+.level-card{
+  background:rgba(77,128,127,.08);border:2px solid rgba(77,128,127,.25);
+  border-radius:12px;padding:24px;text-align:left;transition:all .3s;
+}
+
+.level-card:hover{
+  border-color:var(--teal);transform:translateY(-4px);
+}
+
+.level-number{
+  font-size:2.5em;font-weight:900;color:var(--teal);margin-bottom:12px;
+}
+
+.level-title{
+  font-size:1.2em;font-weight:700;color:var(--near-white);margin-bottom:8px;
+}
+
+.level-desc{
+  font-size:.95em;color:var(--txt-d);line-height:1.6;
+}
+
+/* ─── ABOUT SECTION ─── */
+.about-content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+
+.about-text h3{
+  font-size:2em;
+  font-weight:700;
+  color:var(--near-white);
+  margin-bottom:22px;
+}
+
+.about-text p{
+  font-size:1.1em;
+  color:var(--txt-d);
+  line-height:1.8;
+  margin-bottom:18px;
+}
+
+.about-links{
+  display:flex;
+  gap:14px;
+  margin-top:32px;
+}
+
+.about-link{
+  padding:12px 22px;
+  background:rgba(110,79,132,.1);
+  border:1px solid var(--bd);
+  border-radius:8px;
+  color:var(--lavender);
+  text-decoration:none;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  transition:all .25s ease;
+}
+
+.about-link:hover{
+  background:rgba(110,79,132,.2);
+  border-color:var(--border);
+  transform:translateY(-3px);
+}
+
+.about-photo{
+  position:relative;
+  aspect-ratio:4/5;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--bd);
+}
+
+.about-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.about-photo::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(110,79,132,.2),transparent);
+  pointer-events:none;
+}
+
+/* ─── FOOTER ─── */
+footer{
+  border-top:1px solid var(--bd);
+  padding:50px 0;
+  text-align:center;
+}
+
+.footer-text{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--txt-f);
+  letter-spacing:.5px;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .hero{flex-direction:column}
+  .hero-left, .hero-right{border:none;padding:60px 48px}
+  .hero-left::before, .hero-right::after{display:none}
+  .mountains{height:20vh}
+}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .about-content{grid-template-columns:1fr}
+  .posts-grid{grid-template-columns:1fr}
+  .portfolio-grid{grid-template-columns:1fr}
+  .hero-left, .hero-right{padding:50px 28px}
+  .wrapper{padding:0 28px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVIGATION
+     ═══════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-brand">ACHIM IMBODEN</a>
+    <div class="nav-links">
+      <a href="#posts" class="nav-link">Blog</a>
+      <a href="#portfolio" class="nav-link">Portfolio</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="https://github.com/achimimboden" target="_blank" class="nav-link gh">GitHub</a>
+      <a href="https://linkedin.com/in/achimimboden" target="_blank" class="nav-link gh">LinkedIn</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     SPLIT SCREEN HERO
+     ═══════════════════════════════════════════════════ -->
+<section class="hero">
+  <!-- LEFT: Business/Corporate Side -->
+  <div class="hero-left">
+    <div class="left-eyebrow">AI Adoption Architect</div>
+    <div class="left-name">Achim</div>
+    <div class="left-role">Senior Expert Change Management · University of Basel</div>
+    <div class="left-org">Architecting M365 & Copilot adoption for 6,000+ users</div>
+  </div>
+  
+  <!-- RIGHT: Developer/Technical Side -->
+  <div class="hero-right">
+    <div class="right-eyebrow">systems.thinking</div>
+    <div class="right-name">Imboden</div>
+    <div class="right-code">
+      <div><span class="comment">// philosophy</span></div>
+      <div><span class="keyword">const</span> domain = <span class="string">"AI adoption systems"</span>;</div>
+      <div><span class="keyword">const</span> approach = <span class="string">"practical tools over theory"</span>;</div>
+      <div><span class="keyword">const</span> belief = <span class="string">"organizations learn through artifacts"</span>;</div>
+      <div><span class="keyword">const</span> positioning = <span class="string">"anti-consultant consultant"</span><span class="cursor"></span></div>
+    </div>
+  </div>
+  
+  <!-- Mountain silhouettes at bottom -->
+  <div class="mountains">
+    <div class="mountain-layer"></div>
+    <div class="mountain-layer"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     UNIFIED CONTENT (No more split)
+     ═══════════════════════════════════════════════════ -->
+<div class="content-wrapper">
+
+<!-- BLOG POSTS -->
+<section id="posts" class="section">
+  <div class="wrapper">
+    <div class="section-header">
+      <div class="section-eyebrow">Latest Thinking</div>
+      <h2 class="section-title">Recent Posts</h2>
+      <p class="section-desc">
+        Technical analyses, practical tools, and field notes from the intersection of Microsoft architecture, AI adoption, and organizational systems
+      </p>
+    </div>
+    
+    <div class="posts-grid">
+      <!-- Post 1: Execution Interface -->
+      <a href="posts/execution-interface.html" class="post-card teal">
+        <div class="post-meta">
+          <span class="post-tag ai">AI Development</span>
+          <span>•</span>
+          <span>March 2026</span>
+        </div>
+        <h3 class="post-title">Execution is Not an Interface</h3>
+        <p class="post-excerpt">
+          GitHub's Copilot SDK update reveals a fundamental misunderstanding: AI development needs navigation 
+          interfaces, not just execution endpoints. Here's why the future of AI coding looks more like 
+          architectural exploration than function calling.
+        </p>
+        <div class="post-stats">
+          <span>8 min read</span>
+          <span>•</span>
+          <span>Developer Tooling</span>
+        </div>
+      </a>
+      
+      <!-- Post 2: Teams Landscape Map -->
+      <a href="https://www.steponthebridge.ch/blog/how-many-teams-groups-do-you-have-let-me-draw-you-a-map" target="_blank" class="post-card purple">
+        <div class="post-meta">
+          <span class="post-tag m365">Microsoft 365</span>
+          <span>•</span>
+          <span>Published</span>
+        </div>
+        <h3 class="post-title">How Many Teams Groups Do You Have? Let Me Draw You a Map</h3>
+        <p class="post-excerpt">
+          Graph API-powered visualization mapping organizational Teams structure. Historical data analysis 
+          inspired by companies like Kodak, Blockbuster, and Nokia. Real-time org mapping meets systems thinking.
+        </p>
+        <div class="post-stats">
+          <span>External Link</span>
+          <span>•</span>
+          <span>M365 Governance</span>
+        </div>
+      </a>
+      
+      <!-- Post 3: Teams Channel Types -->
+      <a href="https://www.steponthebridge.ch/blog/ms-teams-channel-types" target="_blank" class="post-card purple">
+        <div class="post-meta">
+          <span class="post-tag m365">Microsoft 365</span>
+          <span>•</span>
+          <span>Published</span>
+        </div>
+        <h3 class="post-title">MS Teams Channel Types Deep Dive</h3>
+        <p class="post-excerpt">
+          Comprehensive analysis of Teams channel architecture, governance implications, and permission 
+          inheritance patterns. Essential reading for M365 architects navigating Standard vs Private channels.
+        </p>
+        <div class="post-stats">
+          <span>External Link</span>
+          <span>•</span>
+          <span>M365 Architecture</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio" class="section">
+  <div class="wrapper">
+    <div class="section-header">
+      <div class="section-eyebrow">Proven Impact</div>
+      <h2 class="section-title">Portfolio</h2>
+      <p class="section-desc">
+        Frameworks, prototypes, and tools built to solve real problems in AI adoption and Microsoft ecosystem architecture
+      </p>
+    </div>
+    
+    <!-- AI Adoption -->
+    <div class="portfolio-category">
+      <h3 class="category-title">AI Adoption</h3>
+      <div class="portfolio-grid">
+        
+        <!-- AI Workforce Adoption Framework -->
+        <div class="portfolio-card featured">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">AI Workforce Adoption<br>Framework</h3>
+            <div class="portfolio-icon">🎯</div>
+          </div>
+          <p class="portfolio-desc">
+            Framework for helping organizations move from basic prompting to structured AI collaboration. 
+            Level 0: Safety & trust · Level 1: Prompting as briefing · Level 2: Workflow thinking · Level 3: Modular AI agents
+          </p>
+          <div class="portfolio-impact">
+            <strong>Strategic Framework</strong>
+            Workforce AI maturity · Organizational learning · Structured adoption path
+          </div>
+        </div>
+        
+        <!-- Copilot Governance -->
+        <a href="#" class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">Copilot Pilot<br>Governance</h3>
+            <div class="portfolio-icon">🤖</div>
+          </div>
+          <p class="portfolio-desc">
+            Architecting AI adoption for 5,000 users at University of Basel. Compliance frameworks, 
+            user training, and practical governance for Microsoft Copilot deployment.
+          </p>
+          <div class="portfolio-impact">
+            <strong>5,000 Users</strong>
+            Swiss/EU compliance · Change management · Practical governance frameworks
+          </div>
+        </a>
+        
+        <!-- BPMN Pizza -->
+        <div class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">BPMN Pizza Agent</h3>
+            <div class="portfolio-icon">🍕</div>
+          </div>
+          <p class="portfolio-desc">
+            Educational tool teaching process modeling through pizza ordering. Makes BPMN accessible to 
+            non-technical stakeholders. Built for change management at scale.
+          </p>
+          <div class="portfolio-impact">
+            <strong>Process Education</strong>
+            Interactive learning · Change management tool · GitHub open source
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- M365 Architecture -->
+    <div class="portfolio-category">
+      <h3 class="category-title">M365 Architecture</h3>
+      <div class="portfolio-grid">
+        
+        <!-- Teams Decision Tree -->
+        <a href="https://www.steponthebridge.ch/blog/Blog%20Post%20Title%20One-3zaa9-46gcg" target="_blank" class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">Teams vs Channels<br>Decision Framework</h3>
+            <div class="portfolio-icon">🌳</div>
+          </div>
+          <p class="portfolio-desc">
+            Interactive decision tree helping organizations navigate the "should this be a Team or a Channel?" 
+            question. Built with Mermaid, validated with 6,000+ users at University of Basel.
+          </p>
+          <div class="portfolio-impact">
+            <strong>2,107 impressions</strong>
+            20 saves · Perfect audience targeting · LinkedIn viral success
+          </div>
+        </a>
+        
+        <!-- Channel Types -->
+        <a href="https://www.steponthebridge.ch/blog/ms-teams-channel-types" target="_blank" class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">Channel Types<br>Deep Dive</h3>
+            <div class="portfolio-icon">📊</div>
+          </div>
+          <p class="portfolio-desc">
+            Comprehensive analysis of Teams channel architecture, governance implications, and permission 
+            inheritance patterns. Essential reading for M365 architects.
+          </p>
+          <div class="portfolio-impact">
+            <strong>Governance Focus</strong>
+            Standard vs Private channels · Security implications · Best practices
+          </div>
+        </a>
+        
+      </div>
+    </div>
+    
+    <!-- Developer Experiments -->
+    <div class="portfolio-category">
+      <h3 class="category-title">Developer Experiments</h3>
+      <div class="portfolio-grid">
+        
+        <!-- GitHub Atlas -->
+        <a href="https://blackmath88.github.io/github-atlas/" target="_blank" class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">GitHub Atlas</h3>
+            <div class="portfolio-icon">🧭</div>
+          </div>
+          <p class="portfolio-desc">
+            Navigator + Radar + Hub toolkit for GitHub ecosystem exploration. D3.js visualizations, 
+            dependency analysis, and organizational showcase tools.
+          </p>
+          <div class="portfolio-impact">
+            <strong>Developer Tools</strong>
+            Three integrated tools · Open source · Live demo available
+          </div>
+        </a>
+        
+        <!-- Teams Landscape -->
+        <a href="https://www.steponthebridge.ch/blog/how-many-teams-groups-do-you-have-let-me-draw-you-a-map" target="_blank" class="portfolio-card">
+          <div class="portfolio-header">
+            <h3 class="portfolio-title">Teams Landscape<br>Visualization</h3>
+            <div class="portfolio-icon">🗺️</div>
+          </div>
+          <p class="portfolio-desc">
+            Graph API-powered visualization mapping organizational Teams structure. Historical data analysis 
+            inspired by companies like Kodak, Blockbuster, and Nokia.
+          </p>
+          <div class="portfolio-impact">
+            <strong>Graph API Integration</strong>
+            Real-time org mapping · Historical analysis · Interactive exploration
+          </div>
+        </a>
+        
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CORE QUESTION -->
+<section class="section core-question-section">
+  <div class="wrapper">
+    <div class="core-question-container">
+      <div class="core-question-header">
+        <div class="question-eyebrow">My Core Question</div>
+        <h2 class="question-title">How do organizations actually learn to work with AI?</h2>
+      </div>
+      
+      <div class="question-content">
+        <p class="question-intro">
+          Most organizations are stuck in the prompting phase. They've deployed tools, run training sessions, 
+          and hoped for transformation. But real AI adoption requires moving beyond individual productivity hacks 
+          to structural integration.
+        </p>
+        
+        <div class="framework-levels">
+          <div class="level-card">
+            <div class="level-number">0</div>
+            <div class="level-title">Safety & Trust</div>
+            <div class="level-desc">Building psychological safety and technical guardrails before experimentation</div>
+          </div>
+          
+          <div class="level-card">
+            <div class="level-number">1</div>
+            <div class="level-title">Prompting as Briefing</div>
+            <div class="level-desc">Learning to frame problems and provide context, not just issue commands</div>
+          </div>
+          
+          <div class="level-card">
+            <div class="level-number">2</div>
+            <div class="level-title">Workflow Thinking</div>
+            <div class="level-desc">Identifying where AI fits into existing processes and decision flows</div>
+          </div>
+          
+          <div class="level-card">
+            <div class="level-number">3</div>
+            <div class="level-title">Modular AI Agents</div>
+            <div class="level-desc">Structuring work around specialized agents with defined capabilities and handoffs</div>
+          </div>
+        </div>
+        
+        <p class="question-conclusion">
+          My work explores this progression through frameworks, prototypes, and practical governance systems 
+          that help organizations move from AI curiosity to AI capability.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+  <div class="wrapper">
+    <div class="about-content">
+      <div class="about-text">
+        <h3>Anti-consultant consultant</h3>
+        <p>
+          AI Adoption Architect working at the intersection of business change and technical systems.
+        </p>
+        <p>
+          I design practical systems that help organizations turn AI from curiosity into capability—combining 
+          governance thinking, workforce adoption, and small tools that solve real problems.
+        </p>
+        <p>
+          My work sits in the messy middle between strategy and implementation: frameworks, prototypes, 
+          decision maps, and experiments that help organizations understand how AI actually fits into their workflows.
+        </p>
+        <p>
+          I'm particularly interested in how organizations move from prompting AI to working with AI structurally.
+        </p>
+        <p>
+          Based in Basel, Switzerland. Exploring the future of AI adoption in real organizations.
+        </p>
+        
+        <div class="about-links">
+          <a href="https://linkedin.com/in/achimimboden" target="_blank" class="about-link">LinkedIn</a>
+          <a href="https://github.com/achimimboden" target="_blank" class="about-link">GitHub</a>
+          <a href="mailto:contact@achimimboden.dev" class="about-link">Email</a>
+        </div>
+      </div>
+      
+      <div class="about-photo">
+        <!-- Placeholder for your Basel photo -->
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect fill='%230a0815' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='JetBrains Mono,monospace' font-size='12' fill='%23584870'%3EYour photo here%3C/text%3E%3C/svg%3E" 
+             alt="Achim Imboden">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrapper">
+    <p class="footer-text">
+      Built with Claude · Hosted on GitHub Pages · Basel, Switzerland · 2026
+    </p>
+  </div>
+</footer>
+
+</div
